@@ -42,6 +42,7 @@ import {
   VickyDoubleFaceArtifact,
 } from './components/StoryTwoArtifacts';
 import {
+  AraaPhoneStarArtifact,
   DagoAlertArtifact,
   ElzanChoiceClimax,
   InstagramDmArtifact,
@@ -904,6 +905,9 @@ export default function App() {
                       )}
                       {chapter.artifactType === 'dago-alert' && (
                         <DagoAlertArtifact />
+                      )}
+                      {chapter.artifactType === 'araa-phone-star' && (
+                        <AraaPhoneStarArtifact />
                       )}
                     </div>
 

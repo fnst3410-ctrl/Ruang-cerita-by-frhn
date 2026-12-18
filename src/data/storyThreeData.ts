@@ -7,9 +7,9 @@ export const STORY_THREE_META = {
     'Tiga Tahun Bersamamu — Cerita tentang cinta pertama, pengkhianatan, kesempatan kedua, dan seseorang yang akhirnya lelah memperjuangkan cinta sendirian.',
   author: 'FRHN',
   perspective: 'SMA Arunika Bandung · 2024–2027',
-  category: 'Cerita 03 · 5 Season · Pilihan Akhir Interaktif',
-  totalReadTime: '20 menit baca',
-  yearSpan: 'Juli 2024 – Desember 2026 · 10 Bab',
+  category: 'Cerita 03 · 5 Season · Update Bab 11',
+  totalReadTime: '22 menit baca',
+  yearSpan: 'Juli 2024 – Desember 2026 · 11 Bab',
   heroImage: '/src/assets/images/aku_hero_school_morning_1797627418858.jpg',
   heroCaption:
     'Fig. 01 — Parkiran SMA Arunika Bandung pukul 06.50 pagi, tempat sebuah pulpen pinjaman memulai kisah tiga tahun.',
@@ -144,6 +144,26 @@ export const DAGO_ALERT_CHAT = {
   ],
   photoCaption:
     'Lampiran foto dari Dimas (20.21 WIB): Meja sudut sebuah restoran di kawasan Dago—Araa duduk berdua bersama Kevin di balik cahaya lampu temaram. Dua panggilan telepon Elzan kepada Araa tak satu pun diangkat.',
+};
+
+export const ARAA_PHONE_AND_STAR_ARCHIVE = {
+  keychain: {
+    label: 'Benda dari Dalam Tas Araa',
+    title: 'Gantungan Kunci Bintang',
+    origin: 'Hadiah ulang tahun hubungan pertama (Oktober 2025)',
+    quote: '“Ini masih aku simpan. Aku enggak pernah buang barang-barang dari kamu.”',
+    detail:
+      'Gantungan kunci logam kecil berbentuk bintang yang agak memudar di pinggirnya—tanda bahwa benda itu memang benar-benar dibawa Araa ke mana-mana.',
+  },
+  notification: {
+    label: 'Layar Ponsel Araa · 07.16 WIB',
+    sender: 'Kevin',
+    time: '07.16',
+    message:
+      '“Ra, lu di mana? Gue udah di kelas. Jangan lupa nanti kita ngobrol.”',
+    aftermath:
+      'Araa buru-buru menekan tombol daya untuk mematikan layarnya, namun hening yang tersisa justru terasa jauh lebih nyaring daripada bel sekolah.',
+  },
 };
 
 export interface InteractiveChoiceEnding {
@@ -594,9 +614,74 @@ export const STORY_THREE_CHAPTERS: ChapterData[] = [
     marginNotes: [
       {
         id: 'a3-mn-10',
-        label: 'Kendali Pembaca',
-        title: 'Tentukan akhir cerita',
-        body: 'Gulir ke kotak interaksi di bawah Bab 10 untuk memilih ucapan Elzan atau menuliskan dialog versimu sendiri.',
+        label: 'Menuju Bab 11',
+        title: 'Hening di pukul 07.10',
+        body: 'Semua mata dari kejauhan—Nadine di gerbang dan Dimas di koridor—menunggu satu kalimat pertama yang akhirnya keluar dari mulut Elzan.',
+      },
+    ],
+  },
+  {
+    id: 'aku-bab-11',
+    number: '11',
+    roman: 'XI',
+    season: 'Season 5 — Persimpangan Akhir',
+    title: 'Jawaban di Pukul 07.19',
+    subtitle: 'Gantungan kunci bintang, layar ponsel yang menyala, dan tiga orang yang berdiri di satu pagi yang canggung.',
+    timeline: '19 Desember 2026 · 07.12 – 07.19 WIB',
+    location: 'Parkiran & Koridor SMA Arunika Bandung',
+    readTime: '3 menit baca',
+    artifactType: 'araa-phone-star',
+    paragraphs: [
+      {
+        id: 'a3-b11-p1',
+        text: 'Suasana parkiran sekolah semakin ramai. Siswa-siswi mulai bergegas menuju gedung kelas, sementara deru motor dan obrolan anak kelas XII terdengar bersahutan dari berbagai sudut. Di tengah riuh itu, Araa masih berdiri tepat di hadapan Elzan dengan kedua tangan saling menggenggam dan mata berkaca-kaca. Angin pagi meniup lembut rambutnya saat ia sesekali menunduk, menunggu jawaban dari laki-laki yang selama tiga tahun terakhir menjadi bagian terbesar dalam hidupnya.',
+      },
+      {
+        id: 'a3-b11-p2',
+        text: '“Maaf, gue udah capek masalah hubungan kita.”',
+        isDialogue: true,
+        isPullQuote: true,
+        quotable: true,
+      },
+      {
+        id: 'a3-b11-p3',
+        text: 'Kalimat itu keluar begitu saja—sederhana, tanpa bentakan, tanpa amarah yang meledak-ledak. Justru karena disampaikan setenang itu, setiap katanya terasa jauh lebih menyakitkan. Araa terdiam, mencoba menarik senyum kecil seolah berharap Elzan hanya sedang terbawa emosi. “Maksud kamu… apa, Zan? Kamu mau kita selesai begitu aja?” tanyanya lirih.',
+      },
+      {
+        id: 'a3-b11-p4',
+        text: 'Elzan tetap diam. Araa mengusap sudut matanya dengan suara yang mulai bergetar. “Aku tahu aku salah. Aku tahu aku udah nyakitin kamu berkali-kali. Tapi aku juga pernah jadi orang yang selalu kamu cari setiap pagi. Kamu masih ingat enggak waktu kelas X? Waktu kita pertama kali jalan berdua pulang sekolah, kamu yang nungguin aku sampai hujan berhenti. Aku masih ingat semuanya, Zan.” Ia tertawa kecil di sela air matanya, sementara dari kejauhan Nadine yang baru tiba hanya memperhatikan tanpa mendekat dan Dimas terus berjaga di dekat koridor.',
+      },
+      {
+        id: 'a3-b11-p5',
+        text: 'Dari dalam tasnya, Araa mengeluarkan sebuah gantungan kunci kecil berbentuk bintang—hadiah sederhana dari Elzan saat ulang tahun hubungan pertama mereka. “Ini masih aku simpan. Aku enggak pernah buang barang-barang dari kamu,” ucapnya pelan. Tepat pada detik itu, ponsel di tangan Araa bergetar. Layar menyala di pukul 07.16 WIB menampilkan pesan masuk dari Kevin: “Ra, lu di mana? Gue udah di kelas. Jangan lupa nanti kita ngobrol.” Araa buru-buru mematikan layarnya, tetapi perubahan di wajahnya tak sanggup menutupi kenyataan bahwa kesalahan masa lalu masih terus membayangi mereka.',
+        quotable: true,
+      },
+      {
+        id: 'a3-b11-p6',
+        text: 'Araa menarik napas panjang, lalu menatap Elzan lagi. “Kalau aku benar-benar berubah, apa masih ada kemungkinan buat kita?” Belum sempat Elzan menjawab, bel sekolah berbunyi panjang. Siswa-siswa mulai berlari masuk kelas dan Dimas memberi isyarat dari kejauhan. Kali ini Araa tidak menangis—ia hanya berdiri diam menunggu, seolah kalimat berikutnya akan menentukan apakah tiga tahun mereka resmi menjadi kenangan.',
+      },
+      {
+        id: 'a3-b11-p7',
+        text: 'Namun sebelum Elzan sempat membuka suara, panggilan lembut seorang perempuan terdengar dari belakang: “Elzan?” Araa perlahan menoleh. Nadine berjalan mendekat sambil memeluk dua buku di tangannya, berhenti beberapa langkah dari mereka. “Maaf, ganggu. Bu Rina nyariin kamu di kelas,” katanya sopan sebelum melirik Araa singkat, “Oh, hai, Araa.” Araa hanya membalas dengan anggukan kecil. Suasana mendadak canggung—tiga orang berdiri di satu tempat dengan cerita dan perasaan yang sama sekali berbeda.',
+      },
+      {
+        id: 'a3-b11-p8',
+        text: 'Araa kembali mengarahkan tatapannya kepada Elzan. “Jadi… aku harus anggap ini jawaban terakhir kamu?” Pukul 07.19 WIB. Araa masih menunggu. Dan pagi itu, untuk pertama kalinya setelah sekian lama, ia mungkin harus menerima kenyataan bahwa orang yang selama ini selalu memaafkannya bisa saja benar-benar pergi.',
+        quotable: true,
+      },
+    ],
+    marginNotes: [
+      {
+        id: 'a3-mn-11-1',
+        label: 'Pukul 07.16 WIB',
+        title: 'Bayangan yang belum pergi',
+        body: 'Di saat Araa baru saja menunjukkan gantungan kunci bintang dari masa lalu, notifikasi dari Kevin datang di waktu yang paling salah.',
+      },
+      {
+        id: 'a3-mn-11-2',
+        label: 'Status Bab 11',
+        title: 'Gantung · Bersambung',
+        body: 'Cerita utama berhenti menggantung di pukul 07.19 WIB—atau kamu bisa langsung mencoba merangkai jawaban Elzan di panel interaksi bawah.',
       },
     ],
   },

@@ -2,12 +2,15 @@ import { useState, type FormEvent } from 'react';
 import {
   Camera,
   Check,
+  KeyRound,
   MessageCircle,
   RotateCcw,
   Send,
+  Smartphone,
   Users,
 } from 'lucide-react';
 import {
+  ARAA_PHONE_AND_STAR_ARCHIVE,
   buildCustomElzanEnding,
   DAGO_ALERT_CHAT,
   ELZAN_PRESET_CHOICES,
@@ -284,6 +287,102 @@ export function DagoAlertArtifact() {
   );
 }
 
+export function AraaPhoneStarArtifact() {
+  const [tab, setTab] = useState<'keychain' | 'notification'>('notification');
+
+  return (
+    <section
+      aria-label="Arsip gantungan kunci bintang dan layar ponsel Araa pukul 07.16 WIB"
+      className="my-10 border border-stone-200 bg-[#F4F0E8]/75 p-6 sm:p-8 dark:border-stone-800 dark:bg-[#1B1916]"
+    >
+      <div className="flex flex-col gap-4 border-b border-stone-200/90 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-stone-800">
+        <div>
+          <p className="font-mono text-xs tracking-wide text-stone-500 dark:text-stone-400">
+            19 Desember 2026 · Pukul 07.16 WIB
+          </p>
+          <h4 className="mt-1 font-display text-xl font-medium text-stone-900 dark:text-stone-100">
+            Dua Hal di Tangan Araa Pagi Itu
+          </h4>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Pilih arsip adegan pukul 07.16"
+          className="inline-flex shrink-0 items-center gap-1 border border-stone-300/80 bg-[#FBF9F5] p-1 dark:border-stone-700 dark:bg-[#141311]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'notification'}
+            onClick={() => setTab('notification')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              tab === 'notification'
+                ? 'bg-[#7C2D12] text-stone-50 dark:bg-[#C2785C] dark:text-stone-950'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Layar Ponsel · 07.16
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'keychain'}
+            onClick={() => setTab('keychain')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              tab === 'keychain'
+                ? 'bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-950'
+                : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+            }`}
+          >
+            <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Gantungan Bintang
+          </button>
+        </div>
+      </div>
+
+      {tab === 'notification' ? (
+        <div className="mt-6 border border-stone-300/80 bg-[#FBF9F5] p-6 dark:border-stone-700 dark:bg-[#141311]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
+            <span className="font-mono text-xs font-medium text-[#7C2D12] dark:text-[#E2A890]">
+              {ARAA_PHONE_AND_STAR_ARCHIVE.notification.label}
+            </span>
+            <span className="font-mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
+              Pesan masuk · {ARAA_PHONE_AND_STAR_ARCHIVE.notification.sender} ({ARAA_PHONE_AND_STAR_ARCHIVE.notification.time})
+            </span>
+          </div>
+          <p className="mt-4 font-display text-xl italic leading-relaxed text-stone-950 dark:text-stone-50">
+            {ARAA_PHONE_AND_STAR_ARCHIVE.notification.message}
+          </p>
+          <p className="mt-4 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+            {ARAA_PHONE_AND_STAR_ARCHIVE.notification.aftermath}
+          </p>
+        </div>
+      ) : (
+        <div className="mt-6 border border-stone-300/80 bg-[#FBF9F5] p-6 dark:border-stone-700 dark:bg-[#141311]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
+            <span className="font-mono text-xs text-stone-500 dark:text-stone-400">
+              {ARAA_PHONE_AND_STAR_ARCHIVE.keychain.label}
+            </span>
+            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+              {ARAA_PHONE_AND_STAR_ARCHIVE.keychain.origin}
+            </span>
+          </div>
+          <h5 className="mt-4 font-display text-xl font-medium text-stone-950 dark:text-stone-50">
+            {ARAA_PHONE_AND_STAR_ARCHIVE.keychain.title}
+          </h5>
+          <p className="mt-2 font-serif text-base italic text-stone-800 dark:text-stone-200">
+            {ARAA_PHONE_AND_STAR_ARCHIVE.keychain.quote}
+          </p>
+          <p className="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+            {ARAA_PHONE_AND_STAR_ARCHIVE.keychain.detail}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 interface ElzanChoiceClimaxProps {
   proseSizeClass: string;
 }
@@ -303,18 +402,18 @@ export function ElzanChoiceClimax({ proseSizeClass }: ElzanChoiceClimaxProps) {
   return (
     <section
       id="penutup"
-      aria-label="Interaksi akhir — Kamu memegang kendali Elzan"
+      aria-label="Bersambung dan interaksi akhir — Kamu memegang kendali Elzan"
       className="scroll-mt-24 border-t border-stone-200 py-16 sm:py-20 dark:border-stone-800"
     >
       <div className="mx-auto max-w-3xl border border-stone-200 bg-[#F4F0E8]/80 p-7 sm:p-12 dark:border-stone-800 dark:bg-[#1B1916]">
         <p className="font-mono text-xs tracking-wide text-[#7C2D12] dark:text-[#E2A890]">
-          Interaksi Dimulai · Kamu Memegang Kendali Elzan
+          Gantung · Pukul 07.19 WIB · Kamu Memegang Kendali Elzan
         </p>
         <h2 className="editorial-headline mt-3 font-display text-2xl font-medium text-stone-950 sm:text-3xl dark:text-stone-50">
-          Apa yang Elzan Katakan kepada Araa?
+          “Jadi… aku harus anggap ini jawaban terakhir kamu?”
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base dark:text-stone-400">
-          Elzan berdiri di depan Araa di parkiran SMA Arunika. Nadine melihat dari kejauhan. Dimas menunggu di koridor. Pilih satu jawaban di bawah ini atau tulis dialog Elzan versimu sendiri.
+          Bel masuk sudah berbunyi. Nadine berdiri beberapa langkah di belakang sambil membawa dua buku, Dimas memberi isyarat dari koridor, dan Araa masih menunggu jawaban terakhir Elzan. Pilih ucapan Elzan atau tulis dialog versimu sendiri.
         </p>
 
         {!selectedEnding ? (

@@ -42,7 +42,8 @@ export interface ChapterData {
     | 'instagram-dm'
     | 'three-year-memories'
     | 'school-group-chat'
-    | 'dago-alert';
+    | 'dago-alert'
+    | 'araa-phone-star';
 }
 
 export interface DialogueExchange {
@@ -100,9 +101,9 @@ export const STORIES_CATALOG: StoryCatalogItem[] = [
     number: '03',
     title: 'Aku dan Kamu',
     author: 'FRHN',
-    statusLabel: 'Cerita Ketiga · Terbaru',
+    statusLabel: 'Cerita Ketiga · Update Bab 11',
     isComingSoon: false,
-    meta: '10 Bab · 5 Season · Pilihan Akhir',
+    meta: '11 Bab · 5 Season · Bersambung',
     teaser:
       'Tiga tahun bersama di SMA Arunika Bandung—cinta pertama, pengkhianatan, kesempatan kedua, dan kamu yang menentukan akhirnya.',
   },
