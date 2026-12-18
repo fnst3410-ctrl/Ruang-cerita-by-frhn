@@ -17,6 +17,7 @@ export interface ChapterData {
   id: string;
   number: string;
   roman: string;
+  season?: string;
   title: string;
   subtitle: string;
   timeline: string;
@@ -37,7 +38,11 @@ export interface ChapterData {
     | 'wedding-envelope'
     | 'vicky-two-faces'
     | 'elzan-whatsapp'
-    | 'elzan-evidence-folder';
+    | 'elzan-evidence-folder'
+    | 'instagram-dm'
+    | 'three-year-memories'
+    | 'school-group-chat'
+    | 'dago-alert';
 }
 
 export interface DialogueExchange {
@@ -57,7 +62,7 @@ export interface WeddingPlanItem {
 }
 
 export interface StoryCatalogItem {
-  id: 'story-1' | 'story-2' | 'story-3';
+  id: 'story-1' | 'story-2' | 'story-3' | 'story-4';
   number: string;
   title: string;
   author: string;
@@ -93,13 +98,24 @@ export const STORIES_CATALOG: StoryCatalogItem[] = [
   {
     id: 'story-3',
     number: '03',
+    title: 'Aku dan Kamu',
+    author: 'FRHN',
+    statusLabel: 'Cerita Ketiga · Terbaru',
+    isComingSoon: false,
+    meta: '10 Bab · 5 Season · Pilihan Akhir',
+    teaser:
+      'Tiga tahun bersama di SMA Arunika Bandung—cinta pertama, pengkhianatan, kesempatan kedua, dan kamu yang menentukan akhirnya.',
+  },
+  {
+    id: 'story-4',
+    number: '04',
     title: 'Cerita Baru',
     author: 'FRHN',
     statusLabel: 'Berikutnya · Coming Soon',
     isComingSoon: true,
     meta: 'Segera Hadir · Sedang Ditulis',
     teaser:
-      'Kisah ketiga dari Ruang Cerita By FRHN sedang dalam tahap penulisan. Nantikan edisi terbarunya segera.',
+      'Kisah keempat dari Ruang Cerita By FRHN sedang dalam tahap penulisan. Nantikan edisi terbarunya segera.',
   },
 ];
 
