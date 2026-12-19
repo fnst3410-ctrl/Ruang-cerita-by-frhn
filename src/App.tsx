@@ -9,6 +9,7 @@ import {
   Check,
   Clock,
   Copy,
+  LogOut,
   MessageCircle,
   Moon,
   Sun,
@@ -68,7 +69,7 @@ export default function App() {
       return false;
     }
   });
-  const [selectedStory, setSelectedStory] = useState<StoryCatalogItem['id']>('story-3');
+  const [selectedStory, setSelectedStory] = useState<StoryCatalogItem['id'] | null>(null);
   const [fontScale, setFontScale] = useState<FontScale>('md');
   const [readingMode, setReadingMode] = useState<ReadingMode>('continuous');
   const [activeChapterIdx, setActiveChapterIdx] = useState<number>(0);
@@ -89,6 +90,7 @@ export default function App() {
     return [];
   });
 
+  const isInCatalog = selectedStory === null;
   const isStoryOne = selectedStory === 'story-1';
   const isStoryTwo = selectedStory === 'story-2';
   const isStoryThree = selectedStory === 'story-3';
@@ -107,9 +109,14 @@ export default function App() {
   const activeEnding = isStoryOne ? NADIA_EPILOGUE : STORY_TWO_NEXT_CHAPTER;
 
   useEffect(() => {
-    const titleLabel = isComingSoon ? 'Cerita Baru (Segera Hadir)' : activeMeta.title;
-    document.title = `${titleLabel} — Ruang Cerita By FRHN`;
-  }, [activeMeta.title, isComingSoon]);
+    if (isInCatalog) {
+      document.title = 'Ruang Cerita By FRHN — Pilihan Cerita';
+    } else if (isComingSoon) {
+      document.title = 'Cerita Baru (Segera Hadir) — Ruang Cerita By FRHN';
+    } else {
+      document.title = `${activeMeta.title} — Ruang Cerita By FRHN`;
+    }
+  }, [activeMeta.title, isComingSoon, isInCatalog]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -152,10 +159,18 @@ export default function App() {
     }
   };
 
-  const handleSwitchStory = (storyId: StoryCatalogItem['id']) => {
+  const handleEnterStory = (storyId: StoryCatalogItem['id']) => {
     setSelectedStory(storyId);
     setActiveChapterIdx(0);
     setShowEndingReveal(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExitStory = () => {
+    setSelectedStory(null);
+    setActiveChapterIdx(0);
+    setShowEndingReveal(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSelectChapter = (idx: number) => {
@@ -167,12 +182,7 @@ export default function App() {
     }
   };
 
-  const handleStartReading = () => {
-    if (isComingSoon) {
-      handleSwitchStory('story-3');
-      window.setTimeout(() => scrollToElement(STORY_THREE_CHAPTERS[0].id), 40);
-      return;
-    }
+  const handleStartReadingChapter = () => {
     if (readingMode === 'chapter') {
       setActiveChapterIdx(0);
       scrollToElement('ruang-baca');
@@ -182,15 +192,10 @@ export default function App() {
   };
 
   const handleOpenStorySection = (sectionId: string, goLastChapter = false) => {
-    const targetChapters = isComingSoon ? STORY_THREE_CHAPTERS : activeChapters;
-    if (isComingSoon) {
-      setSelectedStory('story-3');
-      setShowEndingReveal(false);
-    }
     if (goLastChapter && readingMode === 'chapter') {
-      setActiveChapterIdx(targetChapters.length - 1);
+      setActiveChapterIdx(activeChapters.length - 1);
     }
-    window.setTimeout(() => scrollToElement(sectionId), 40);
+    window.setTimeout(() => scrollToElement(sectionId), 30);
   };
 
   const toggleSaveQuote = (chapter: ChapterData, paragraphId: string, text: string) => {
@@ -241,154 +246,256 @@ export default function App() {
       <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-[#FBF9F5]/95 backdrop-blur-sm dark:border-stone-800/90 dark:bg-[#141311]/95">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-5 sm:px-8">
           <a
-            href="#katalog"
+            href="#top"
             onClick={(e) => {
               e.preventDefault();
-              scrollToElement('katalog');
+              handleExitStory();
             }}
             className="font-display text-lg font-semibold tracking-tight text-stone-900 whitespace-nowrap shrink-0 dark:text-stone-100"
           >
             Ruang Cerita By FRHN
           </a>
 
-          <nav
-            aria-label="Navigasi cerita"
-            className="hidden items-center gap-7 text-sm text-stone-600 md:flex dark:text-stone-300"
-          >
-            <a
-              href="#katalog"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToElement('katalog');
-              }}
-              className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
-            >
-              Pilihan Cerita
-            </a>
-            <a
-              href="#daftar-bab"
-              onClick={(e) => {
-                e.preventDefault();
-                handleOpenStorySection('daftar-bab');
-              }}
-              className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
-            >
-              Daftar Bab
-            </a>
-            <a
-              href="#penutup"
-              onClick={(e) => {
-                e.preventDefault();
-                handleOpenStorySection('penutup', true);
-              }}
-              className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
-            >
-              {navEndingLabel}
-            </a>
-            <button
-              type="button"
-              onClick={() => setQuotesDrawerOpen(true)}
-              className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
-            >
-              Kutipan ({savedQuotes.length})
-            </button>
-          </nav>
+          {isInCatalog ? (
+            <>
+              <nav
+                aria-label="Navigasi utama"
+                className="hidden items-center gap-7 text-sm text-stone-600 md:flex dark:text-stone-300"
+              >
+                <a
+                  href="#katalog"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToElement('katalog');
+                  }}
+                  className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                >
+                  Pilihan Cerita
+                </a>
+                <a
+                  href="#request-cerita"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToElement('request-cerita');
+                  }}
+                  className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                >
+                  Request Cerita
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setQuotesDrawerOpen(true)}
+                  className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                >
+                  Kutipan ({savedQuotes.length})
+                </button>
+              </nav>
 
-          <button
-            type="button"
-            onClick={handleStartReading}
-            className="min-h-[40px] whitespace-nowrap shrink-0 bg-stone-900 px-4 py-2 text-xs font-medium tracking-wide text-stone-50 transition-colors hover:bg-[#7C2D12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
-          >
-            Mulai Membaca
-          </button>
+              <button
+                type="button"
+                onClick={() => scrollToElement('request-cerita')}
+                className="min-h-[40px] whitespace-nowrap shrink-0 bg-stone-900 px-4 py-2 text-xs font-medium tracking-wide text-stone-50 transition-colors hover:bg-[#7C2D12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
+              >
+                Request Cerita
+              </button>
+            </>
+          ) : (
+            <>
+              <nav
+                aria-label="Navigasi di dalam cerita"
+                className="hidden items-center gap-7 text-sm text-stone-600 md:flex dark:text-stone-300"
+              >
+                {!isComingSoon && (
+                  <>
+                    <a
+                      href="#prolog"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToElement('prolog');
+                      }}
+                      className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                    >
+                      Prolog
+                    </a>
+                    <a
+                      href="#daftar-bab"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenStorySection('daftar-bab');
+                      }}
+                      className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                    >
+                      Daftar Bab
+                    </a>
+                    <a
+                      href="#penutup"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleOpenStorySection('penutup', true);
+                      }}
+                      className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                    >
+                      {navEndingLabel}
+                    </a>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setQuotesDrawerOpen(true)}
+                  className="whitespace-nowrap shrink-0 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-50"
+                >
+                  Kutipan ({savedQuotes.length})
+                </button>
+              </nav>
+
+              <button
+                type="button"
+                onClick={handleExitStory}
+                className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap shrink-0 bg-stone-900 px-4 py-2 text-xs font-medium tracking-wide text-stone-50 transition-colors hover:bg-[#7C2D12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
+              >
+                <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Keluar
+              </button>
+            </>
+          )}
         </div>
 
-        {/* Hairline reading depth indicator */}
-        <div className="h-[2px] w-full bg-stone-200/70 dark:bg-stone-800/70">
-          <div
-            className="h-full origin-left bg-[#7C2D12] transition-transform duration-150 dark:bg-[#C2785C]"
-            style={{ transform: `scaleX(${readProgress / 100})` }}
-          />
-        </div>
+        {/* Hairline reading depth indicator when reading a story */}
+        {!isInCatalog && !isComingSoon && (
+          <div className="h-[2px] w-full bg-stone-200/70 dark:bg-stone-800/70">
+            <div
+              className="h-full origin-left bg-[#7C2D12] transition-transform duration-150 dark:bg-[#C2785C]"
+              style={{ transform: `scaleX(${readProgress / 100})` }}
+            />
+          </div>
+        )}
       </header>
 
-      <main className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        {/* Story Collection Selector: 01 + 02 + 03 + 04 Coming Soon */}
-        <section
-          id="katalog"
-          aria-label="Pilihan cerita Ruang Cerita By FRHN"
-          className="scroll-mt-20 border-b border-stone-200 py-8 dark:border-stone-800"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5">
-            <p className="font-mono text-xs tracking-wide text-stone-500 dark:text-stone-400">
-              Koleksi Pilihan · Ruang Cerita By FRHN
-            </p>
-            <p className="font-mono text-xs text-stone-500 dark:text-stone-400">
-              3 Tersedia · 1 Segera Hadir
-            </p>
-          </div>
+      <main id="top" className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        {isInCatalog ? (
+          /* HOME SCREEN: Story Selection Catalog Only */
+          <section
+            id="katalog"
+            aria-label="Pilihan cerita Ruang Cerita By FRHN"
+            className="scroll-mt-20 py-12 sm:py-16"
+          >
+            <div className="flex flex-col gap-6 border-b border-stone-200 pb-10 lg:flex-row lg:items-end lg:justify-between dark:border-stone-800">
+              <div className="max-w-2xl">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-stone-500 dark:text-stone-400">
+                  <span className="font-medium text-[#7C2D12] dark:text-[#E2A890]">
+                    Koleksi Pilihan
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>3 Cerita Tersedia</span>
+                  <span aria-hidden="true">·</span>
+                  <span>1 Segera Hadir</span>
+                </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {STORIES_CATALOG.map((story) => {
-              const isSelected = selectedStory === story.id;
-              return (
+                <h1 className="editorial-headline mt-4 font-display text-[clamp(2.3rem,4.2vw,3.6rem)] font-medium leading-[1.1] tracking-tight text-stone-950 dark:text-stone-50">
+                  Pilih Cerita yang Ingin Kamu Baca
+                </h1>
+
+                <p className="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-300">
+                  Tekan salah satu judul di bawah untuk masuk ke ruang baca penuh tanpa gangguan. Kamu bisa kembali ke halaman pilihan ini kapan saja lewat tombol <span className="font-medium text-stone-900 dark:text-stone-100">Keluar</span>.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDarkMode((prev) => !prev)}
+                  className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap shrink-0 border border-stone-200 px-4 py-2 text-xs font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-950 dark:border-stone-800 dark:text-stone-300 dark:hover:border-stone-500 dark:hover:text-stone-50"
+                >
+                  {darkMode ? (
+                    <>
+                      <Sun className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Mode Kertas
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Mode Senja
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setQuotesDrawerOpen(true)}
+                  className="inline-flex min-h-[42px] items-center gap-2 whitespace-nowrap shrink-0 border border-stone-200 px-4 py-2 text-xs font-medium text-stone-700 transition-colors hover:border-stone-500 hover:text-stone-950 md:hidden dark:border-stone-800 dark:text-stone-300 dark:hover:border-stone-500"
+                >
+                  <Bookmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Kutipan ({savedQuotes.length})
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {STORIES_CATALOG.map((story) => (
                 <button
                   key={story.id}
                   type="button"
-                  onClick={() => handleSwitchStory(story.id)}
-                  aria-pressed={isSelected}
-                  className={`group flex flex-col justify-between border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:focus-visible:outline-[#C2785C] ${
-                    isSelected
-                      ? 'border-stone-900 bg-[#F4F0E8]/90 dark:border-stone-200 dark:bg-[#1B1916]'
-                      : 'border-stone-200 bg-transparent hover:border-stone-400 dark:border-stone-800 dark:hover:border-stone-600'
-                  }`}
+                  onClick={() => handleEnterStory(story.id)}
+                  className="group flex flex-col justify-between border border-stone-200 bg-[#F4F0E8]/45 text-left transition-colors hover:border-stone-900 hover:bg-[#F4F0E8]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:border-stone-800 dark:bg-[#1B1916]/60 dark:hover:border-stone-300 dark:hover:bg-[#1B1916]"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
-                      <span>
+                  <div className="w-full">
+                    {story.coverImage ? (
+                      <div className="aspect-[16/9] w-full overflow-hidden border-b border-stone-200/90 bg-stone-100 dark:border-stone-800 dark:bg-stone-900">
+                        <img
+                          src={story.coverImage}
+                          alt={story.coverAlt ?? story.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 border-b border-stone-200/90 bg-[#F4F0E8] px-6 text-center dark:border-stone-800 dark:bg-[#181613]">
+                        <Clock
+                          className="h-6 w-6 text-[#7C2D12] dark:text-[#E2A890]"
+                          aria-hidden="true"
+                        />
+                        <p className="font-display text-xl italic text-stone-700 dark:text-stone-300">
+                          Sedang Ditulis · Segera Hadir
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="p-6 sm:p-7">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-stone-500 dark:text-stone-400">
                         <span className="font-medium text-[#7C2D12] dark:text-[#E2A890]">
                           Cerita {story.number}
                         </span>
-                        <span className="mx-1.5" aria-hidden="true">·</span>
+                        <span aria-hidden="true">·</span>
                         <span>{story.author}</span>
-                      </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{story.statusLabel}</span>
+                      </div>
+
+                      <h2 className="mt-3 font-display text-2xl font-medium text-stone-950 sm:text-[26px] dark:text-stone-50">
+                        {story.title}
+                      </h2>
+
+                      <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-[15px] dark:text-stone-400">
+                        {story.teaser}
+                      </p>
                     </div>
-
-                    <p className="mt-1 font-mono text-[10px] text-stone-500 dark:text-stone-400">
-                      {story.statusLabel}
-                    </p>
-
-                    <h2 className="mt-2 font-display text-lg font-medium text-stone-950 sm:text-xl dark:text-stone-50">
-                      {story.title}
-                    </h2>
-
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                      {story.teaser}
-                    </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-200/80 pt-3 text-xs dark:border-stone-800">
-                    <span className="truncate font-mono text-[10px] text-stone-500 dark:text-stone-400">
+                  <div className="flex w-full items-center justify-between gap-4 border-t border-stone-200/80 px-6 py-4 text-xs sm:px-7 dark:border-stone-800">
+                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
                       {story.meta}
                     </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-stone-900 dark:text-stone-100">
-                      {story.isComingSoon
-                        ? isSelected
-                          ? 'Dilihat'
-                          : 'Pratinjau'
-                        : isSelected
-                          ? 'Dibaca'
-                          : 'Buka'}
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-stone-950 transition-colors group-hover:text-[#7C2D12] dark:text-stone-100 dark:group-hover:text-[#E2A890]">
+                      {story.isComingSoon ? 'Lihat Pratinjau' : 'Masuk ke Cerita'}
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </span>
                   </div>
                 </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {isComingSoon ? (
+              ))}
+            </div>
+          </section>
+        ) : isComingSoon ? (
+          /* COMING SOON STORY 04 VIEW (Catalog Hidden, Exit Button Visible) */
           <section
             aria-label="Cerita baru segera hadir"
             className="py-16 sm:py-24"
@@ -432,46 +539,35 @@ export default function App() {
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => {
-                      handleSwitchStory('story-3');
-                      window.setTimeout(() => scrollToElement('prolog'), 30);
-                    }}
+                    onClick={handleExitStory}
                     className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap bg-stone-900 px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#7C2D12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
                   >
                     <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Baca Cerita 03: Aku dan Kamu
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleSwitchStory('story-2');
-                      window.setTimeout(() => scrollToElement('prolog'), 30);
-                    }}
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap border border-stone-300 px-5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-stone-900 dark:border-stone-700 dark:text-stone-200 dark:hover:border-stone-300"
-                  >
-                    Cerita 02
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleSwitchStory('story-1');
-                      window.setTimeout(() => scrollToElement('prolog'), 30);
-                    }}
-                    className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap border border-stone-300 px-5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-stone-900 dark:border-stone-700 dark:text-stone-200 dark:hover:border-stone-300"
-                  >
-                    Cerita 01
+                    Keluar ke Pilihan Cerita
                   </button>
                 </div>
               </div>
             </div>
           </section>
         ) : (
+          /* FOCUSED STORY READING VIEW (Catalog Completely Hidden) */
           <>
             {/* Hero Editorial Broadsheet Cover */}
             <section
               id="prolog"
               className="scroll-mt-20 border-b border-stone-200 py-12 sm:py-16 lg:py-20 dark:border-stone-800"
             >
+              <div className="mb-8">
+                <button
+                  type="button"
+                  onClick={handleExitStory}
+                  className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap text-xs font-medium text-stone-600 underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:text-stone-400 dark:hover:text-stone-50"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Keluar ke Pilihan Cerita
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
                 <div className="flex flex-col justify-between lg:col-span-6">
                   <div>
@@ -510,7 +606,7 @@ export default function App() {
                       <div className="flex items-center gap-5">
                         <button
                           type="button"
-                          onClick={handleStartReading}
+                          onClick={handleStartReadingChapter}
                           className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap bg-[#7C2D12] px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#66240E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:bg-[#C2785C] dark:text-stone-950 dark:hover:bg-[#D48C72]"
                         >
                           Baca Bab Pertama
@@ -1042,88 +1138,32 @@ export default function App() {
                 </section>
               ))}
 
-            {/* Next Story Callout at the bottom of the current story */}
+            {/* Bottom Exit / Return to Catalog bar inside the story */}
             <section
-              aria-label="Cerita berikutnya"
+              aria-label="Kembali ke pilihan cerita"
               className="border-t border-stone-200 py-14 dark:border-stone-800"
             >
               <div className="flex flex-col items-start justify-between gap-6 border border-stone-200 bg-[#F4F0E8]/60 p-7 sm:flex-row sm:items-center sm:p-9 dark:border-stone-800 dark:bg-[#1B1916]">
-                {isStoryOne ? (
-                  <>
-                    <div className="max-w-xl">
-                      <p className="font-mono text-xs tracking-wide text-[#7C2D12] dark:text-[#E2A890]">
-                        Cerita Selanjutnya · Cerita 02 · Cerita nyata dan direkayasa
-                      </p>
-                      <h2 className="mt-2 font-display text-2xl font-medium text-stone-950 dark:text-stone-50">
-                        Luka dari Rumah — Bio dari Izza Akmal
-                      </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                        Ketika orang yang sudah bertobat tetap dianggap bersalah, sementara pelaku sebenarnya hidup di dalam rumah sendiri.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSwitchStory('story-2');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap bg-stone-900 px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
-                    >
-                      Baca Cerita 02
-                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </button>
-                  </>
-                ) : isStoryTwo ? (
-                  <>
-                    <div className="max-w-xl">
-                      <p className="font-mono text-xs tracking-wide text-[#7C2D12] dark:text-[#E2A890]">
-                        Cerita Selanjutnya · Cerita 03 · Tersedia Sekarang
-                      </p>
-                      <h2 className="mt-2 font-display text-2xl font-medium text-stone-950 dark:text-stone-50">
-                        Aku dan Kamu — Tiga Tahun Bersamamu
-                      </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                        Kisah cinta pertama di SMA Arunika Bandung, pengkhianatan, kesempatan kedua, dan pilihan akhir di tanganmu.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSwitchStory('story-3');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap bg-stone-900 px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
-                    >
-                      Baca Cerita 03
-                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div className="max-w-xl">
-                      <p className="font-mono text-xs tracking-wide text-stone-500 dark:text-stone-400">
-                        Cerita Selanjutnya · Cerita 04 · Coming Soon
-                      </p>
-                      <h2 className="mt-2 font-display text-2xl font-medium text-stone-950 dark:text-stone-50">
-                        Cerita Baru oleh FRHN — Segera Hadir
-                      </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                        Terima kasih sudah membaca Aku dan Kamu. Kisah keempat dari Ruang Cerita By FRHN sedang disiapkan.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleSwitchStory('story-4');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border border-stone-900 px-5 py-2.5 text-sm font-medium text-stone-900 transition-colors hover:bg-stone-900 hover:text-stone-50 dark:border-stone-200 dark:text-stone-100 dark:hover:bg-stone-100 dark:hover:text-stone-950"
-                    >
-                      Lihat Info Cerita 04
-                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </button>
-                  </>
-                )}
+                <div className="max-w-xl">
+                  <p className="font-mono text-xs tracking-wide text-stone-500 dark:text-stone-400">
+                    Selesai Membaca · {activeMeta.title}
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-medium text-stone-950 dark:text-stone-50">
+                    Ingin Membaca Cerita Lainnya?
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+                    Keluar dari halaman cerita ini untuk kembali melihat semua pilihan cerita di Ruang Cerita By FRHN.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleExitStory}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap bg-stone-900 px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#7C2D12] dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-[#C2785C]"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Keluar ke Pilihan Cerita
+                </button>
               </div>
             </section>
           </>
@@ -1144,7 +1184,11 @@ export default function App() {
                 Mau Request Cerita Tentang Kepribadianmu?
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base dark:text-stone-300">
-                Kalau kamu mau request cerita tentang kepribadianmu dan ingin diluangkan serta ditampilkan di <span className="font-medium text-stone-900 dark:text-stone-100">Ruang Cerita</span>, kamu bisa hubungi nomor WhatsApp berikut.
+                Kalau kamu mau request cerita tentang kepribadianmu dan ingin diluangkan serta ditampilkan di{' '}
+                <span className="font-medium text-stone-900 dark:text-stone-100">
+                  Ruang Cerita
+                </span>
+                , kamu bisa hubungi nomor WhatsApp berikut.
               </p>
             </div>
 
@@ -1184,7 +1228,10 @@ export default function App() {
                 >
                   {copiedWa ? (
                     <>
-                      <Check className="h-4 w-4 shrink-0 text-[#7C2D12] dark:text-[#E2A890]" aria-hidden="true" />
+                      <Check
+                        className="h-4 w-4 shrink-0 text-[#7C2D12] dark:text-[#E2A890]"
+                        aria-hidden="true"
+                      />
                       Nomor Disalin
                     </>
                   ) : (
@@ -1205,7 +1252,7 @@ export default function App() {
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
           <div>
             <p className="font-display text-base font-medium text-stone-900 dark:text-stone-100">
-              {isComingSoon ? 'Ruang Cerita By FRHN' : activeMeta.title}
+              {isInCatalog || isComingSoon ? 'Ruang Cerita By FRHN' : activeMeta.title}
             </p>
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Ruang Cerita By FRHN · 3 Cerita Tersedia · Disimpan lokal di perangkatmu
@@ -1213,6 +1260,15 @@ export default function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-stone-600 dark:text-stone-400">
+            {!isInCatalog && (
+              <button
+                type="button"
+                onClick={handleExitStory}
+                className="min-h-[40px] whitespace-nowrap underline-offset-4 transition-colors hover:text-stone-950 hover:underline dark:hover:text-stone-100"
+              >
+                Keluar ke Pilihan Cerita
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setQuotesDrawerOpen(true)}

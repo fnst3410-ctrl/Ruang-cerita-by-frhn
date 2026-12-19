@@ -71,6 +71,8 @@ export interface StoryCatalogItem {
   isComingSoon: boolean;
   meta: string;
   teaser: string;
+  coverImage?: string;
+  coverAlt?: string;
 }
 
 export const STORIES_CATALOG: StoryCatalogItem[] = [
@@ -84,6 +86,8 @@ export const STORIES_CATALOG: StoryCatalogItem[] = [
     meta: '5 Bab · 1 Epilog · 10 menit baca',
     teaser:
       'Tentang seseorang yang pernah menanyakan hari pernikahan saat berpacaran, sebelum akhirnya menuliskan nama orang lain di undangannya.',
+    coverImage: '/src/assets/images/hero_rainy_cafe_1797611779305.jpg',
+    coverAlt: 'Meja sudut kedai kopi kayu dekat jendela kaca yang basah oleh hujan senja',
   },
   {
     id: 'story-2',
@@ -95,6 +99,8 @@ export const STORIES_CATALOG: StoryCatalogItem[] = [
     meta: '10 Bab · Cuplikan Bab 11 · 18 menit baca',
     teaser:
       'Ketika orang yang sudah bertobat tetap dianggap bersalah, sementara pelaku sebenarnya hidup di dalam rumah sendiri.',
+    coverImage: '/src/assets/images/luka_hero_livingroom_1797623781274.jpg',
+    coverAlt: 'Ruang keluarga rumah kayu tradisional di malam hari dengan lampu meja temaram',
   },
   {
     id: 'story-3',
@@ -106,6 +112,8 @@ export const STORIES_CATALOG: StoryCatalogItem[] = [
     meta: '11 Bab · 5 Season · Bersambung',
     teaser:
       'Tiga tahun bersama di SMA Arunika Bandung—cinta pertama, pengkhianatan, kesempatan kedua, dan kamu yang menentukan akhirnya.',
+    coverImage: '/src/assets/images/aku_hero_school_morning_1797627418858.jpg',
+    coverAlt: 'Halaman dan parkiran SMA di Bandung pada pagi hari yang cerah dengan motor sport hitam',
   },
   {
     id: 'story-4',
