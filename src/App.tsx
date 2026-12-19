@@ -6,7 +6,10 @@ import {
   ArrowUp,
   Bookmark,
   BookOpen,
+  Check,
   Clock,
+  Copy,
+  MessageCircle,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -72,6 +75,7 @@ export default function App() {
   const [showEndingReveal, setShowEndingReveal] = useState<boolean>(false);
   const [quotesDrawerOpen, setQuotesDrawerOpen] = useState<boolean>(false);
   const [readProgress, setReadProgress] = useState<number>(0);
+  const [copiedWa, setCopiedWa] = useState<boolean>(false);
   const [savedQuotes, setSavedQuotes] = useState<SavedQuote[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_QUOTES_KEY);
@@ -1124,6 +1128,76 @@ export default function App() {
             </section>
           </>
         )}
+
+        {/* Request Cerita — WhatsApp Contact Section */}
+        <section
+          id="request-cerita"
+          aria-label="Request cerita via WhatsApp"
+          className="border-t border-stone-200 py-14 dark:border-stone-800"
+        >
+          <div className="grid grid-cols-1 gap-8 border border-stone-200 bg-[#F4F0E8]/75 p-7 sm:p-10 lg:grid-cols-12 lg:items-center dark:border-stone-800 dark:bg-[#1B1916]">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-xs tracking-wide text-[#7C2D12] dark:text-[#E2A890]">
+                Request Cerita · Ruang Cerita By FRHN
+              </p>
+              <h2 className="editorial-headline mt-2.5 font-display text-2xl font-medium text-stone-950 sm:text-3xl dark:text-stone-50">
+                Mau Request Cerita Tentang Kepribadianmu?
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base dark:text-stone-300">
+                Kalau kamu mau request cerita tentang kepribadianmu dan ingin diluangkan serta ditampilkan di <span className="font-medium text-stone-900 dark:text-stone-100">Ruang Cerita</span>, kamu bisa hubungi nomor WhatsApp berikut.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-4 border-t border-stone-200/90 pt-6 lg:col-span-5 lg:items-end lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 dark:border-stone-800">
+              <div className="lg:text-right">
+                <p className="font-mono text-[11px] tracking-wide text-stone-500 dark:text-stone-400">
+                  WhatsApp Ruang Cerita
+                </p>
+                <p className="mt-1 font-mono text-xl font-medium tracking-wide tabular-nums text-stone-950 sm:text-2xl dark:text-stone-50">
+                  083842981027
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="https://wa.me/6283842981027?text=Halo%20Ruang%20Cerita%20By%20FRHN%2C%20saya%20mau%20request%20cerita%20tentang%20kepribadian%20saya."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap shrink-0 bg-[#7C2D12] px-5 py-2.5 text-sm font-medium text-stone-50 transition-colors hover:bg-[#66240E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:bg-[#C2785C] dark:text-stone-950 dark:hover:bg-[#D48C72]"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Hubungi WhatsApp
+                </a>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText('083842981027');
+                      setCopiedWa(true);
+                      window.setTimeout(() => setCopiedWa(false), 2000);
+                    } catch {
+                      setCopiedWa(false);
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap shrink-0 border border-stone-300 bg-[#FBF9F5] px-4 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C2D12] dark:border-stone-700 dark:bg-[#141311] dark:text-stone-200 dark:hover:border-stone-300"
+                >
+                  {copiedWa ? (
+                    <>
+                      <Check className="h-4 w-4 shrink-0 text-[#7C2D12] dark:text-[#E2A890]" aria-hidden="true" />
+                      Nomor Disalin
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Salin Nomor
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Quiet Editorial Footer */}
